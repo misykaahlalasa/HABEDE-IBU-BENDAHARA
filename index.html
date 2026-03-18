@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBD Nadhilah!</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bungee&family=Lexend:wght@400;700&display=swap');
+        :root { --emerald: #02a334; --neon: #39ff14; --dark: #050505; }
+        body { margin: 0; font-family: 'Lexend', sans-serif; background: var(--dark); display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; color: white; }
+        #main-card { width: 90%; max-width: 400px; height: 85vh; background: linear-gradient(180deg, #0a1a0d 0%, #050505 100%); border: 3px solid var(--emerald); border-radius: 25px; position: relative; overflow: hidden; box-shadow: 0 0 40px rgba(2, 163, 52, 0.3); display: flex; flex-direction: column; }
+        .screen { display: none; padding: 30px; height: 100%; box-sizing: border-box; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+        .active { display: flex; animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        h1 { font-family: 'Bungee', cursive; color: var(--neon); font-size: 1.6rem; margin: 10px 0; }
+        .emoji-big { font-size: 4rem; margin-bottom: 20px; }
+        .game-grid { display: grid; grid-template-columns: repeat(2, 110px); grid-gap: 15px; margin: 20px 0; }
+        .pad { width: 110px; height: 110px; background: rgba(2,163,52,0.1); border: 2px solid var(--emerald); border-radius: 15px; cursor: pointer; }
+        .pad.active-flash { background: var(--neon); box-shadow: 0 0 30px var(--neon); }
+        .btn-emerald { background: var(--emerald); color: white; border: none; padding: 15px 30px; font-family: 'Bungee'; border-radius: 12px; cursor: pointer; transition: 0.2s; box-shadow: 0 5px 0 #016e23; margin-top: 15px; }
+        .btn-emerald:active { transform: translateY(4px); box-shadow: none; }
+        .message-box { background: rgba(255,255,255,0.03); padding: 25px; border-radius: 20px; border: 1px solid var(--emerald); text-align: left; max-height: 400px; overflow-y: auto; line-height: 1.6; font-size: 0.95rem; }
+        .prank-step { font-size: 0.6rem; color: var(--emerald); margin-top: 20px; letter-spacing: 2px; }
+        #game2-area { width: 100%; height: 180px; background: rgba(0,0,0,0.3); border: 2px dashed var(--emerald); position: relative; overflow: hidden; border-radius: 15px; margin: 15px 0; }
+        #moving-coin { width: 45px; height: 45px; position: absolute; cursor: pointer; font-size: 28px; display: flex; align-items: center; justify-content: center; user-select: none; transition: 0.1s; }
+    </style>
+</head>
+<body>
+
+<div id="main-card">
+    <div id="scr-home" class="screen active">
+        <div class="emoji-big">💸</div>
+        <h1>HBD NADHILAH!</h1>
+        <p>Selesaikan Misi Emerald untuk kado spesialmu.</p>
+        <button class="btn-emerald" onclick="changeScreen('scr-game')">START GAME</button>
+    </div>
+
+    <div id="scr-game" class="screen">
+        <div id="status" style="color: var(--neon); font-weight: bold; margin-bottom: 10px;">Hafalkan Polanya!</div>
+        <div class="game-grid">
+            <div class="pad" id="pad-0" onclick="handlePadClick(0)"></div>
+            <div class="pad" id="pad-1" onclick="handlePadClick(1)"></div>
+            <div class="pad" id="pad-2" onclick="handlePadClick(2)"></div>
+            <div class="pad" id="pad-3" onclick="handlePadClick(3)"></div>
+        </div>
+        <button id="start-game-btn" class="btn-emerald" onclick="startSequence()">MAIN</button>
+    </div>
+
+    <div id="p1" class="screen"><div class="emoji-big">😎</div><h1>GG BANGET!</h1><p>Ingatan Ibu Bendahara emang tajam.</p><button class="btn-emerald" onclick="changeScreen('p2')">SURATNYA MANA? ➔</button><div class="prank-step">STEP 1/10</div></div>
+    <div id="p2" class="screen"><div class="emoji-big">🤭</div><h1>SABAR YA...</h1><p>Suratnya lagi di-print di Konoha.</p><button class="btn-emerald" onclick="changeScreen('p3')">LAMA BANGET ➔</button><div class="prank-step">STEP 2/10</div></div>
+    <div id="p3" class="screen"><div class="emoji-big">🙄</div><h1>WADUH!</h1><p>Tadi ada virus menyerang filenya.</p><button class="btn-emerald" onclick="changeScreen('p4')">KOK GITU?! ➔</button><div class="prank-step">STEP 3/10</div></div>
+    <div id="p4" class="screen"><div class="emoji-big">🤣</div><h1>CANDA SAYANG</h1><p>Masih aman kok, tapi yakin mau baca?</p><button class="btn-emerald" onclick="changeScreen('p5')">YAKIN BANGET ➔</button><div class="prank-step">STEP 4/10</div></div>
+    <div id="p5" class="screen"><div class="emoji-big">🤫</div><h1>BENTAR...</h1><p>Isinya rahasia tingkat SSS.</p><button class="btn-emerald" onclick="changeScreen('p6')">CEPETAN AH ➔</button><div class="prank-step">STEP 5/10</div></div>
+    <div id="p6" class="screen"><div class="emoji-big">🤪</div><h1>ERROR 404</h1><p>Data Ibu Bendahara tidak ditemukan.</p><button class="btn-emerald" onclick="changeScreen('p7')">GAK LUCU! ➔</button><div class="prank-step">STEP 6/10</div></div>
+    <div id="p7" class="screen"><div class="emoji-big">🤔</div><h1>TAPI BOONG</h1><p>Dikit lagi nih, masa nyerah?</p><button class="btn-emerald" onclick="initGame2()">LANJUT? ➔</button><div class="prank-step">STEP 7/10</div></div>
+
+    <div id="p8" class="screen">
+        <h1>THE LUCKY CLICK!</h1>
+        <p style="font-size: 0.7rem;">Tangkap koin ini 10x!</p>
+        <div id="game2-area"><div id="moving-coin" onclick="catchCoin()">💰</div></div>
+        <div style="color: var(--neon); font-family: 'Bungee';">SCORES: <span id="g2-score">0</span>/10</div>
+        <div class="prank-step">STEP 8/10 (HIDDEN QUEST)</div>
+    </div>
+
+    <div id="p9" class="screen"><div class="emoji-big">🥶</div><h1>DIKIT LAGI</h1><p>Satu klik lagi dan "harta karun" terbuka...</p><button class="btn-emerald" onclick="changeScreen('p10')">KLIK TERAKHIR? ➔</button><div class="prank-step">STEP 9/10</div></div>
+    <div id="p10" class="screen"><div class="emoji-big">🤡</div><h1>ZONK!</h1><p>Eh nggak deng, ini beneran yang terakhir!</p><button class="btn-emerald" onclick="changeScreen('scr-final')">OKE, JANJI! ➔</button><div class="prank-step">STEP 10/10</div></div>
+
+    <div id="scr-final" class="screen">
+        <h1 style="font-size: 1.2rem;">HAPPY BIRTHDAY! 💸</h1>
+        <div class="message-box">
+            <p><b>Happy 15th Birthday, Nadhilah!</b></p>
+            <p>Selamat bertambah umur ya buat Ibu Bendahara paling keren dan wibu kesayangan. Di usia yang baru ini, aku doain semoga kamu makin cantik, makin pinter, makin dewasa, dan pastinya selalu bisa jadi kebanggaan buat orang tua kamu.</p>
+            <p>Semoga semua impian kamu satu per satu bisa terwujud, urusan uang kas selalu lancar jaya, dan hobi anime kamu makin seru terus! Pokoknya tetep jadi orang baik ke siapa pun dan jangan pernah lupain orang-orang yang udah pernah baik sama kamu ya.</p>
+            <p><i>Stay awesome, dan happy level up day, Nadh!</i></p>
+            <p align="right"><b>- Dari orang effort</b></p>
+        </div>
+        <button class="btn-emerald" style="font-size: 0.6rem;" onclick="location.reload()">MAIN LAGI ↻</button>
+    </div>
+</div>
+
+<script>
+    let seq = [], userSeq = [], lv = 1, canClick = false, score2 = 0;
+    function changeScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if(id === 'scr-final') confetti({ particleCount: 200, spread: 100, colors: ['#39ff14', '#ffffff'] });
+    }
+    async function flash(id) {
+        const p = document.getElementById(`pad-${id}`); p.classList.add('active-flash');
+        return new Promise(r => setTimeout(() => { p.classList.remove('active-flash'); setTimeout(r, 200); }, 400));
+    }
+    async function startSequence() {
+        canClick = false; userSeq = []; document.getElementById('start-game-btn').disabled = true;
+        seq.push(Math.floor(Math.random() * 4));
+        for (let i of seq) await flash(i);
+        canClick = true;
+    }
+    function handlePadClick(id) {
+        if (!canClick) return; flash(id); userSeq.push(id);
+        const idx = userSeq.length - 1;
+        if (userSeq[idx] !== seq[idx]) { seq = []; lv = 1; document.getElementById('start-game-btn').disabled = false; return; }
+        if (userSeq.length === seq.length) {
+            canClick = false; if (lv === 5) setTimeout(() => changeScreen('p1'), 600);
+            else { lv++; setTimeout(startSequence, 800); }
+        }
+    }
+    function initGame2() { changeScreen('p8'); moveCoin(); }
+    function moveCoin() {
+        const c = document.getElementById('moving-coin'); const a = document.getElementById('game2-area');
+        c.style.left = Math.random() * (a.clientWidth - 50) + 'px';
+        c.style.top = Math.random() * (a.clientHeight - 50) + 'px';
+    }
+    function catchCoin() {
+        score2++; document.getElementById('g2-score').innerText = score2;
+        if(score2 >= 10) changeScreen('p9'); else moveCoin();
+    }
+</script>
+</body>
+</html>
